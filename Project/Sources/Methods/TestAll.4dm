@@ -160,8 +160,11 @@ LOG EVENT(Into system standard outputs; "S5 rounding done")
 var $created : cs.OrdersEntity
 For each ($created; $createdOrders)
 	$created.orderItems.drop()
+	$created.reload()
 	$created.drop()
 End for each
+
+$createdOrders:=New collection()  // already dropped above
 
 // 4. OrderManager: next number, stock check, creation, stock decrement
 var $manager : cs.OrderManager
@@ -232,6 +235,13 @@ LOG EVENT(Into system standard outputs; "S6 manager done")
 $coffee.reload()
 $coffee.stock:=0
 $coffee.save()
+
+// clean up the order created in section 4
+For each ($created; $createdOrders)
+	$created.orderItems.drop()
+	$created.reload()
+	$created.drop()
+End for each
 
 $coffee.reload()
 $coffee.stock:=0
