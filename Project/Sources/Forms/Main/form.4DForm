@@ -1,0 +1,433 @@
+{
+	"$4d": {
+		"version": "1",
+		"kind": "form"
+	},
+	"windowSizingX": "variable",
+	"windowSizingY": "variable",
+	"windowMinWidth": 0,
+	"windowMinHeight": 0,
+	"windowMaxWidth": 32767,
+	"windowMaxHeight": 32767,
+	"rightMargin": 20,
+	"bottomMargin": 20,
+	"events": ["onLoad"],
+	"windowTitle": "オーダー管理",
+	"destination": "detailScreen",
+	"method": "method.4dm",
+	"pages": [
+		{
+			"objects": {
+				"appTitle": {
+					"type": "text",
+					"left": 20,
+					"top": 14,
+					"width": 220,
+					"height": 26,
+					"text": "オーダー管理",
+					"fontSize": 20,
+					"fontWeight": "bold",
+					"verticalAlign": "middle"
+				},
+				"navTabs": {
+					"type": "tab",
+					"left": 280,
+					"top": 14,
+					"width": 500,
+					"height": 26,
+					"labels": ["注文受付", "過去の注文", "メニュー管理"],
+					"action": "gotoPage"
+				}
+			}
+		},
+		{
+			"objects": {
+				"lbOpen": {
+					"type": "listbox",
+					"left": 20,
+					"top": 56,
+					"width": 380,
+					"height": 500,
+					"listboxType": "collection",
+					"dataSource": "Form.orders",
+					"currentItemSource": "Form.selectedOrder",
+					"method": "ObjectMethods/lbOpen.4dm",
+					"rowHeight": "28px",
+					"verticalAlign": "middle",
+					"resizingMode": "legacy",
+					"events": ["onSelectionChange"],
+					"columns": [
+						{
+							"name": "colNo",
+							"dataSource": "This.orderNo",
+							"width": 60,
+							"minWidth": 50,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrNo", "text": "番号" }
+						},
+						{
+							"name": "colDateTime",
+							"dataSource": "This.dateTimeText",
+							"width": 140,
+							"minWidth": 120,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrDateTime", "text": "日時" }
+						},
+						{
+							"name": "colPaid",
+							"dataSource": "This.paidText",
+							"width": 70,
+							"minWidth": 60,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPaid", "text": "会計" }
+						},
+						{
+							"name": "colCount",
+							"dataSource": "This.itemCount",
+							"width": 90,
+							"minWidth": 40,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrCount", "text": "点数" }
+						}
+					]
+				},
+				"lblOrderNo": {
+					"type": "text",
+					"left": 420,
+					"top": 56,
+					"width": 90,
+					"height": 20,
+					"text": "注文番号",
+					"verticalAlign": "middle"
+				},
+				"inOrderNo": {
+					"type": "input",
+					"left": 510,
+					"top": 56,
+					"width": 110,
+					"height": 20,
+					"dataSource": "Form.selectedOrder.orderNo",
+					"dataSourceTypeHint": "text",
+					"enterable": false,
+					"borderStyle": "none",
+					"hideFocusRing": true
+				},
+				"lblItemsTitle": {
+					"type": "text",
+					"left": 420,
+					"top": 88,
+					"width": 120,
+					"height": 20,
+					"text": "注文内容",
+					"fontWeight": "bold",
+					"verticalAlign": "middle"
+				},
+				"lbItems": {
+					"type": "listbox",
+					"left": 420,
+					"top": 112,
+					"width": 360,
+					"height": 250,
+					"listboxType": "collection",
+					"dataSource": "Form.selectedItems",
+					"rowHeight": "26px",
+					"verticalAlign": "middle",
+					"resizingMode": "legacy",
+					"columns": [
+						{
+							"name": "colItemName",
+							"dataSource": "This.menuName",
+							"width": 150,
+							"minWidth": 100,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrItemName", "text": "メニュー名" }
+						},
+						{
+							"name": "colItemPrice",
+							"dataSource": "This.unitPrice",
+							"width": 70,
+							"minWidth": 60,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrItemPrice", "text": "単価" }
+						},
+						{
+							"name": "colItemQty",
+							"dataSource": "This.quantity",
+							"width": 60,
+							"minWidth": 50,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrItemQty", "text": "数量" }
+						},
+						{
+							"name": "colItemLine",
+							"dataSource": "This.linePrice",
+							"width": 65,
+							"minWidth": 50,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrItemLine", "text": "価格" }
+						}
+					]
+				},
+				"lblStatusTitle": {
+					"type": "text",
+					"left": 420,
+					"top": 374,
+					"width": 120,
+					"height": 20,
+					"text": "ステータス",
+					"fontWeight": "bold",
+					"verticalAlign": "middle"
+				},
+				"btnTogglePaid": {
+					"type": "button",
+					"left": 420,
+					"top": 398,
+					"width": 120,
+					"height": 30,
+					"text": "会計済にする",
+					"method": "ObjectMethods/btnTogglePaid.4dm",
+					"events": ["onClick"]
+				},
+				"btnServe": {
+					"type": "button",
+					"left": 550,
+					"top": 398,
+					"width": 150,
+					"height": 30,
+					"text": "お渡し済みにする",
+					"method": "ObjectMethods/btnServe.4dm",
+					"events": ["onClick"]
+				},
+				"lblBilling": {
+					"type": "text",
+					"left": 420,
+					"top": 442,
+					"width": 160,
+					"height": 20,
+					"text": "お会計内容",
+					"fontWeight": "bold",
+					"verticalAlign": "middle"
+				},
+				"lblSubtotal": {
+					"type": "text",
+					"left": 420,
+					"top": 470,
+					"width": 100,
+					"height": 20,
+					"text": "小計：",
+					"textAlign": "right",
+					"verticalAlign": "middle"
+				},
+				"inSubtotal": {
+					"type": "input",
+					"left": 530,
+					"top": 470,
+					"width": 130,
+					"height": 20,
+					"dataSource": "Form.selectedOrder.subtotal",
+					"dataSourceTypeHint": "number",
+					"numberFormat": "#,##0",
+					"enterable": false,
+					"borderStyle": "none",
+					"hideFocusRing": true
+				},
+				"lblTax": {
+					"type": "text",
+					"left": 420,
+					"top": 498,
+					"width": 100,
+					"height": 20,
+					"text": "消費税額：",
+					"textAlign": "right",
+					"verticalAlign": "middle"
+				},
+				"inTax": {
+					"type": "input",
+					"left": 530,
+					"top": 498,
+					"width": 130,
+					"height": 20,
+					"dataSource": "Form.selectedOrder.taxAmount",
+					"dataSourceTypeHint": "number",
+					"numberFormat": "#,##0",
+					"enterable": false,
+					"borderStyle": "none",
+					"hideFocusRing": true
+				},
+				"lblTotal": {
+					"type": "text",
+					"left": 420,
+					"top": 526,
+					"width": 100,
+					"height": 20,
+					"text": "請求合計額：",
+					"textAlign": "right",
+					"fontWeight": "bold",
+					"verticalAlign": "middle"
+				},
+				"inTotal": {
+					"type": "input",
+					"left": 530,
+					"top": 526,
+					"width": 130,
+					"height": 20,
+					"dataSource": "Form.selectedOrder.total",
+					"dataSourceTypeHint": "number",
+					"numberFormat": "¥#,##0",
+					"enterable": false,
+					"borderStyle": "none",
+					"hideFocusRing": true,
+					"fontWeight": "bold"
+				},
+				"btnNewOrder": {
+					"type": "button",
+					"left": 420,
+					"top": 580,
+					"width": 220,
+					"height": 32,
+					"text": "新しい注文を作成",
+					"method": "ObjectMethods/btnNewOrder.4dm",
+					"events": ["onClick"]
+				}
+			}
+		},
+		{
+			"objects": {
+				"lbPast": {
+					"type": "listbox",
+					"left": 20,
+					"top": 56,
+					"width": 760,
+					"height": 540,
+					"listboxType": "collection",
+					"dataSource": "Form.past",
+					"rowHeight": "28px",
+					"verticalAlign": "middle",
+					"resizingMode": "legacy",
+					"columns": [
+						{
+							"name": "colPastNo",
+							"dataSource": "This.orderNo",
+							"width": 80,
+							"minWidth": 60,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastNo", "text": "番号" }
+						},
+						{
+							"name": "colPastDateTime",
+							"dataSource": "This.dateTimeText",
+							"width": 170,
+							"minWidth": 130,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastDateTime", "text": "日時" }
+						},
+						{
+							"name": "colPastCount",
+							"dataSource": "This.itemCount",
+							"width": 70,
+							"minWidth": 50,
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastCount", "text": "点数" }
+						},
+						{
+							"name": "colPastSubtotal",
+							"dataSource": "This.subtotal",
+							"width": 120,
+							"minWidth": 90,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastSubtotal", "text": "小計" }
+						},
+						{
+							"name": "colPastTax",
+							"dataSource": "This.taxAmount",
+							"width": 120,
+							"minWidth": 90,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastTax", "text": "消費税額" }
+						},
+						{
+							"name": "colPastTotal",
+							"dataSource": "This.total",
+							"width": 185,
+							"minWidth": 100,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"enterable": false,
+							"header": { "name": "hdrPastTotal", "text": "合計" }
+						}
+					]
+				}
+			}
+		},
+		{
+			"objects": {
+				"lbMenus": {
+					"type": "listbox",
+					"left": 20,
+					"top": 56,
+					"width": 760,
+					"height": 540,
+					"listboxType": "collection",
+					"dataSource": "Form.menus",
+					"rowHeight": "28px",
+					"verticalAlign": "middle",
+					"resizingMode": "legacy",
+					"columns": [
+						{
+							"name": "colMenuName",
+							"dataSource": "This.menuName",
+							"width": 320,
+							"minWidth": 200,
+							"truncateMode": "none",
+							"header": { "name": "hdrMenuName", "text": "メニュー名" }
+						},
+						{
+							"name": "colUnitPrice",
+							"dataSource": "This.unitPrice",
+							"width": 140,
+							"minWidth": 90,
+							"numberFormat": "#,##0",
+							"truncateMode": "none",
+							"header": { "name": "hdrUnitPrice", "text": "単価" }
+						},
+						{
+							"name": "colStock",
+							"dataSource": "This.stock",
+							"width": 140,
+							"minWidth": 90,
+							"truncateMode": "none",
+							"header": { "name": "hdrStock", "text": "在庫数" }
+						}
+					]
+				},
+				"btnNewMenu": {
+					"type": "button",
+					"left": 20,
+					"top": 610,
+					"width": 200,
+					"height": 30,
+					"text": "新規メニューを作成",
+					"method": "ObjectMethods/btnNewMenu.4dm",
+					"events": ["onClick"]
+				}
+			}
+		}
+	]
+}
