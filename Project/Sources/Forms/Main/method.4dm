@@ -1,6 +1,6 @@
-// Main form method — loads the three list data sources on form load.
-// List boxes are entity-selection bound; computed attributes (cs.OrdersEntity)
-// provide the FileMaker unstored calculations.
+// Main form method — loads the three list data sources on form load and
+// leaves the status buttons and the menu steppers disabled until a row is
+// selected (they are enabled in the list boxes' On Selection Change).
 
 Case of
 	: (FORM Event.code=On Load)
@@ -9,4 +9,10 @@ Case of
 		Form.menus:=ds.Menus.all().orderBy("menuName")
 		Form.selectedOrder:=Null
 		Form.selectedItems:=ds.OrderItems.newSelection()
+		Form.selectedMenu:=Null
+		Form.menuNameBackup:=""
+		OBJECT SET ENABLED(*; "btnTogglePaid"; False)
+		OBJECT SET ENABLED(*; "btnServe"; False)
+		OBJECT SET ENABLED(*; "stepperStock"; False)
+		OBJECT SET ENABLED(*; "stepperPrice"; False)
 End case

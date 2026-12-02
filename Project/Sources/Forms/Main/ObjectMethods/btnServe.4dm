@@ -24,4 +24,6 @@ If (FORM Event.code=On Clicked)
 	Form.selectedItems:=ds.OrderItems.newSelection()
 	OBJECT SET TITLE(*; "btnTogglePaid"; "会計済にする")
 	OBJECT SET TITLE(*; "btnServe"; "お渡し済みにする")
+	OBJECT SET ENABLED(*; "btnTogglePaid"; False)
+	OBJECT SET ENABLED(*; "btnServe"; False)
 End if

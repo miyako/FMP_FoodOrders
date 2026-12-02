@@ -25,7 +25,7 @@ $log:=File($userParamValue+".log")
 var $wait : Integer
 For ($wait; 1; 120)
 	DELAY PROCESS(Current process; 30)
-	If ($png.exists() || $log.exists())
+	If ($png.exists || $log.exists)
 		DELAY PROCESS(Current process; 60)  // let the write settle
 		QUIT 4D
 		return

@@ -1,16 +1,11 @@
-// Creates a placeholder menu row; the editable メニュー管理 list saves the
-// edits back to the entity automatically.
+// 新規メニューを作成 — the button is not focusable, so the focus stays in
+// the list and lands in the new row's メニュー名 cell (CreateMenuRow).
 
 If (FORM Event.code=On Clicked)
 	var $menu : cs.MenusEntity
-	var $status : Object
 
-	$menu:=ds.Menus.new()
-	$menu.menuName:="新しいメニュー"
-	$menu.unitPrice:=0
-	$menu.stock:=0
-	$status:=$menu.save()
-	If ($status.success)
-		Form.menus:=ds.Menus.all().orderBy("menuName")
+	$menu:=CreateMenuRow
+	If ($menu=Null)
+		ALERT("メニューを作成できませんでした")
 	End if
 End if

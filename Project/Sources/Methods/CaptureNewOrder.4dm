@@ -13,7 +13,9 @@ If ($userParamValue="")
 	return
 End if
 
-Form.__screenshotPath:=$userParamValue
+// no Form assignment here: Form is undefined outside a form context, and
+// with a formClass form a pre-DIALOG assignment would not reach the
+// instance anyway — capture_and_accept reads the user param directly.
 
 var $window : Integer
 $window:=Open form window("NewOrder"; Plain form window; Horizontally centered; Vertically centered)

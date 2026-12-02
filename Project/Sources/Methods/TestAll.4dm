@@ -250,6 +250,45 @@ $gateau.reload()
 $gateau.stock:=0
 $gateau.save()
 
+// 7. menu-name duplicate rejection (MenuNameCommit — backs the メニュー管理
+// On Data Change duplicate check)
+LOG EVENT(Into system standard outputs; "S7 menu name")
+var $m1; $m2 : cs.MenusEntity
+var $res : Object
+$m1:=ds.Menus.new()
+$m1.menuName:="テストA"
+$m1.unitPrice:=100
+$m1.stock:=0
+$m1.save()
+$m2:=ds.Menus.new()
+$m2.menuName:="テストB"
+$m2.unitPrice:=200
+$m2.stock:=0
+$m2.save()
+
+// duplicate (case-insensitive): renaming m2 to テストA is rejected and reverted
+$m2.menuName:="テストa"
+$res:=MenuNameCommit($m2; "テストB")
+If ($res.duplicate) && ($m2.menuName="テストB")
+	$log:=$log+"duplicate menu name rejected OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL duplicate menu name: dup="+String($res.duplicate)+" name="+$m2.menuName+"\n"
+End if
+
+// unique rename is accepted
+$m2.menuName:="テストC"
+$res:=MenuNameCommit($m2; "テストB")
+If ($res.duplicate=False) && ($m2.menuName="テストC")
+	$log:=$log+"unique menu name accepted OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL unique menu name: dup="+String($res.duplicate)+" name="+$m2.menuName+"\n"
+End if
+
+$m1.drop()
+$m2.drop()
+
 LOG EVENT(Into system standard outputs; $log)
 
 // gate on the marker, never on the exit code

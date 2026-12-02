@@ -2,6 +2,7 @@
 // it on form load (formClass), so the constructor builds the cart.
 
 property cart : Collection
+property selectedCart : Object
 
 Class constructor
 
@@ -47,6 +48,26 @@ Function get itemCount() : Integer
 	End for each
 
 	return $total
+
+// addQty — +/- buttons: adjust the selected cart row without the keyboard.
+// Clamped to 0…在庫数. Changing the row object updates the cart collection
+// in place; the bound totals re-evaluate on the next display cycle.
+Function addQty($delta : Integer)
+
+	var $row : Object
+
+	If (This.selectedCart=Null)
+		return
+	End if
+
+	$row:=This.selectedCart
+	$row.qty:=$row.qty+$delta
+	If ($row.qty<0)
+		$row.qty:=0
+	End if
+	If ($row.qty>$row.stock)
+		$row.qty:=$row.stock
+	End if
 
 // create — validates the cart and creates the order; returns {success, error}
 Function create() : Object
