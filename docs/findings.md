@@ -240,3 +240,21 @@ startup method を用意し、パスは `--user-param` から直接読む
   `drop()` が拒否される。UI では事前に `$menu.orderItems.length>0` を
   見て理由を表示し（`MenuDelete` に切り出して TestAll からも検証）、
   確認ダイアログ（`CONFIRM`）を挟む。
+
+## フォーカスとボタン
+
+- **クリックでフォーカスを奪いたくないボタンは、メソッド側の追い回しではなく
+  フォーム JSON の `"focusable": false` で始めから非フォーカスにする**。
+  クリックしてもフォーカスはリストボックスに残り、矢印キーでの行移動が
+  続けられる（EDIT ITEM の編集セルも保護される）。全アクションボタン
+  （会計済にする／お渡し済みにする／新しい注文を作成／新規メニュー／削除／
+  ＋／－／作成／キャンセル）に設定済み。Tab では届かなくなるが、
+  このアプリではキーボードはメニュー名入力だけなので問題ない。
+- プログラムでフォーカスを戻す必要がある場合の唯一のコマンドは
+  `GOTO OBJECT(*; "objectName")`（`Focus object` は取得のみ）。
+  ただし繰り返しクリックを前提とするボタン（＋／－、stepper）には使わない
+  — フォーカスがボタンに残る方が連打に向いている。
+- **`OBJECT Get pointer` に `*` 構文はない**。セレクタ定数を取る:
+  `OBJECT Get pointer(Object named; "lbOpen")`、`Object with focus` 等
+  （`*` を渡すのは OBJECT SET ENABLED/TITLE 系）。検証用の一次コードで
+  `OBJECT Get pointer(*; "lbOpen")` と書いてしまった。

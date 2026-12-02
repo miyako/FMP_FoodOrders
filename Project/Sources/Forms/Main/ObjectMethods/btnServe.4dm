@@ -26,4 +26,5 @@ If (FORM Event.code=On Clicked)
 	OBJECT SET TITLE(*; "btnServe"; "お渡し済みにする")
 	OBJECT SET ENABLED(*; "btnTogglePaid"; False)
 	OBJECT SET ENABLED(*; "btnServe"; False)
+
 End if

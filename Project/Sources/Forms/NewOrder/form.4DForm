@@ -91,6 +91,7 @@
 				},
 				"btnQtyMinus": {
 					"type": "button",
+					"focusable": false,
 					"left": 20,
 					"top": 452,
 					"width": 40,
@@ -101,6 +102,7 @@
 				},
 				"btnQtyPlus": {
 					"type": "button",
+					"focusable": false,
 					"left": 70,
 					"top": 452,
 					"width": 40,
@@ -191,6 +193,7 @@
 				},
 				"btnCancel": {
 					"type": "button",
+					"focusable": false,
 					"left": 380,
 					"top": 550,
 					"width": 100,
@@ -200,6 +203,7 @@
 				},
 				"btnCreate": {
 					"type": "button",
+					"focusable": false,
 					"left": 500,
 					"top": 550,
 					"width": 100,

@@ -23,4 +23,5 @@ If (FORM Event.code=On Clicked)
 	Else
 		OBJECT SET TITLE(*; "btnTogglePaid"; "会計済にする")
 	End if
+
 End if

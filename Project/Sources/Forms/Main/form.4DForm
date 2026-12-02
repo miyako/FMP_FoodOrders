@@ -194,6 +194,7 @@
 				},
 				"btnTogglePaid": {
 					"type": "button",
+					"focusable": false,
 					"left": 420,
 					"top": 398,
 					"width": 120,
@@ -204,6 +205,7 @@
 				},
 				"btnServe": {
 					"type": "button",
+					"focusable": false,
 					"left": 550,
 					"top": 398,
 					"width": 150,
@@ -295,6 +297,7 @@
 				},
 				"btnNewOrder": {
 					"type": "button",
+					"focusable": false,
 					"left": 420,
 					"top": 580,
 					"width": 220,
@@ -443,6 +446,7 @@
 				},
 				"btnDeleteMenu": {
 					"type": "button",
+					"focusable": false,
 					"left": 590,
 					"top": 610,
 					"width": 90,
