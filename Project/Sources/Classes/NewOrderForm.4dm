@@ -8,6 +8,9 @@ property selectedCart : Object
 // this instance), so after DIALOG returns the caller reads the entity
 // straight off the instance it created — no host object needed.
 property createdOrder : cs.OrdersEntity
+// editingOrder — the order being changed, Null in create mode. Set by
+// loadOrder(); create() branches on it.
+property editingOrder : cs.OrdersEntity
 
 Class constructor
 
@@ -17,7 +20,7 @@ Class constructor
 	$menus:=ds.Menus.all().orderBy("menuName")
 	This.cart:=New collection()
 	For each ($menu; $menus)
-		This.cart.push(New object("menuID"; $menu.ID; "name"; $menu.menuName; "price"; $menu.unitPrice; "stock"; $menu.stock; "qty"; 0))
+		This.cart.push(New object("menuID"; $menu.ID; "name"; $menu.menuName; "price"; $menu.unitPrice; "stock"; $menu.stock; "qty"; 0; "loaded"; 0))
 	End for each
 
 // c小計
@@ -70,11 +73,36 @@ Function addQty($delta : Integer)
 	If ($row.qty<0)
 		$row.qty:=0
 	End if
-	If ($row.qty>$row.stock)
-		$row.qty:=$row.stock
+		// the ceiling is the current stock plus what the edited order
+		// already holds (reducing the row releases it back)
+	If ($row.qty>($row.stock+$row.loaded))
+		$row.qty:=$row.stock+$row.loaded
 	End if
 
-// create — validates the cart and creates the order; returns {success, error}
+// loadOrder — switch the dialog into edit mode: pre-fill the cart with the
+// order's current items and remember the order. loaded records the quantity
+// the order already holds so the ＋ clamp allows keeping it even when the
+// shelf stock is lower.
+Function loadOrder($order : cs.OrdersEntity)
+
+	var $row : Object
+	var $item : cs.OrderItemsEntity
+	var $menu : cs.MenusEntity
+
+	This.editingOrder:=$order
+	For each ($item; $order.orderItems)
+		$menu:=$item.menu
+		For each ($row; This.cart)
+			If ($row.menuID=$menu.ID)
+				$row.qty:=$item.quantity
+				$row.loaded:=$item.quantity
+			End if
+		End for each
+	End for each
+
+// create — creates an order from the cart, or applies the cart to
+// editingOrder when the dialog was opened in edit mode (loadOrder);
+// returns {success, order, error}
 Function create() : Object
 
 	var $manager : cs.OrderManager
@@ -82,7 +110,11 @@ Function create() : Object
 	var $result : Object
 
 	$manager:=cs.OrderManager.new()
-	$result:=$manager.createOrder(This.cart)
+	If (This.editingOrder=Null)
+		$result:=$manager.createOrder(This.cart)
+	Else
+		$result:=$manager.editOrder(This.editingOrder; This.cart)
+	End if
 	If ($result.success)
 		// hand the created entity back to the caller: it stays on this
 		// instance, which the caller still holds after DIALOG returns

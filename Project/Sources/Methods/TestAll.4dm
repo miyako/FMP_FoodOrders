@@ -382,6 +382,72 @@ If ($delOrder#Null)
 End if
 $testD.reload()
 $testD.drop()
+
+// ---------------------------------------------------------------- section 10
+// OrderManager.editOrder: quantity deltas move stock both ways, items are
+// upserted/dropped, totals recompute, over-stock deltas are refused.
+LOG EVENT(Into system standard outputs; "S10 edit order")
+
+var $coffee10 : cs.MenusEntity
+var $tea10 : cs.MenusEntity
+$coffee10:=ds.Menus.query("menuName = :1"; "アイスコーヒー").first()
+$tea10:=ds.Menus.query("menuName = :1"; "アイスティー").first()
+$coffee10.stock:=5
+$coffee10.save()
+$tea10.stock:=5
+$tea10.save()
+
+var $mgr10 : cs.OrderManager
+$mgr10:=cs.OrderManager.new()
+var $cart10 : Collection
+$cart10:=New collection(New object("menuID"; $coffee10.ID; "name"; $coffee10.menuName; "price"; $coffee10.unitPrice; "stock"; $coffee10.stock; "qty"; 2))
+$res:=$mgr10.createOrder($cart10)
+var $edOrder : cs.OrdersEntity
+$edOrder:=$res.order
+
+// edit 1: coffee 2→1, tea 0→1 → coffee stock restored +1, tea decremented
+$cart10:=New collection(New object("menuID"; $coffee10.ID; "name"; $coffee10.menuName; "price"; $coffee10.unitPrice; "stock"; $coffee10.stock; "qty"; 1); New object("menuID"; $tea10.ID; "name"; $tea10.menuName; "price"; $tea10.unitPrice; "stock"; $tea10.stock; "qty"; 1))
+$res:=$mgr10.editOrder($edOrder; $cart10)
+If ($res.success) && ($edOrder.orderItems.length=2) && ($edOrder.subtotal=900) && (ds.Menus.get($coffee10.ID).stock=4) && (ds.Menus.get($tea10.ID).stock=4)
+	$log:=$log+"edit deltas OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL edit deltas: success="+String($res.success)+" items="+String($edOrder.orderItems.length)+" subtotal="+String($edOrder.subtotal)+" coffee="+String(ds.Menus.get($coffee10.ID).stock)+" tea="+String(ds.Menus.get($tea10.ID).stock)+"\n"
+End if
+
+// edit 2: tea back to 0 → its item is dropped, tea stock fully restored
+$cart10:=New collection(New object("menuID"; $coffee10.ID; "name"; $coffee10.menuName; "price"; $coffee10.unitPrice; "stock"; $coffee10.stock; "qty"; 1); New object("menuID"; $tea10.ID; "name"; $tea10.menuName; "price"; $tea10.unitPrice; "stock"; $tea10.stock; "qty"; 0))
+$res:=$mgr10.editOrder($edOrder; $cart10)
+If ($res.success) && ($edOrder.orderItems.length=1) && ($edOrder.subtotal=450) && (ds.Menus.get($tea10.ID).stock=5)
+	$log:=$log+"edit drop item OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL edit drop item: success="+String($res.success)+" items="+String($edOrder.orderItems.length)+" subtotal="+String($edOrder.subtotal)+" tea="+String(ds.Menus.get($tea10.ID).stock)+"\n"
+End if
+
+// edit 3: a delta beyond the current stock is refused (coffee in order 1,
+// shelf 4 → asking 10 needs a delta of 9)
+$cart10:=New collection(New object("menuID"; $coffee10.ID; "name"; $coffee10.menuName; "price"; $coffee10.unitPrice; "stock"; $coffee10.stock; "qty"; 10))
+$res:=$mgr10.editOrder($edOrder; $cart10)
+If ($res.success=False) && (Position("在庫数が足りません"; $res.error)>0) && (ds.Menus.get($coffee10.ID).stock=4)
+	$log:=$log+"edit over-stock rejected OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL edit over-stock: success="+String($res.success)+" error="+$res.error+"\n"
+End if
+
+// cleanup: the edited order and its items, the borrowed stock
+If ($edOrder#Null)
+	$edOrder.orderItems.drop()
+	$edOrder.reload()
+	$edOrder.drop()
+End if
+$coffee10.reload()
+$coffee10.stock:=0
+$coffee10.save()
+$tea10.reload()
+$tea10.stock:=0
+$tea10.save()
 LOG EVENT(Into system standard outputs; $log)
 
 // gate on the marker, never on the exit code

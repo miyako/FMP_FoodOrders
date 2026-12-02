@@ -2,6 +2,8 @@
 // Scenario captures for UI states that need a selection or a cart entry.
 // Usage: --startup-method CaptureScenario --user-param "<scenario>:<abs/out.png>"
 // Scenarios: main-selected | main-menu-selected | neworder-added | neworder-qty | newmenu
+// | order-edit (screenshot of the edit-mode dialog) | dblclick-test (Main idles
+// for external synthetic double clicks)
 // The output path travels to the form's process as a CALL FORM parameter:
 // Form is undefined in the startup process (no form context yet), and with a
 // formClass form a pre-DIALOG Form assignment never reaches the instance.
@@ -48,6 +50,16 @@ Case of
 		$window:=Open form window("NewOrder"; Plain form window; Horizontally centered; Vertically centered)
 		DIALOG("NewOrder"; $form; *)
 		CALL FORM($window; Formula(capture_and_accept))
+	: ($scenario="dblclick-test")
+		$window:=Open form window("Main"; Plain form window; Horizontally centered; Vertically centered)
+		DIALOG("Main"; *)
+		LOG EVENT(Into system standard outputs; "fmpo dblclick ready")
+
+	: ($scenario="order-edit")
+		$window:=Open form window("Main"; Plain form window; Horizontally centered; Vertically centered)
+		DIALOG("Main"; *)
+		CALL FORM($window; Formula(capture_edit); $path)
+
 	: ($scenario="neworder-added")
 		// the advised hand-off verified at the pixel level: create through
 		// the form class instance, Form.orders.add($new) (no dataSource

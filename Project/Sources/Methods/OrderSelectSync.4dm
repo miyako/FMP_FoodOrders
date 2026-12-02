@@ -11,6 +11,7 @@ If (Form.selectedOrder=Null)
 	OBJECT SET TITLE(*; "btnServe"; "お渡し済みにする")
 	OBJECT SET ENABLED(*; "btnTogglePaid"; False)
 	OBJECT SET ENABLED(*; "btnServe"; False)
+	OBJECT SET ENABLED(*; "btnEditOrder"; False)
 Else
 	Form.selectedItems:=Form.selectedOrder.orderItems
 	If (Form.selectedOrder.paid)
@@ -25,4 +26,6 @@ Else
 	End if
 	OBJECT SET ENABLED(*; "btnTogglePaid"; True)
 	OBJECT SET ENABLED(*; "btnServe"; True)
+		// editing is for orders still being taken: not paid, not served
+	OBJECT SET ENABLED(*; "btnEditOrder"; (Not(Form.selectedOrder.paid)) & (Not(Form.selectedOrder.served)))
 End if

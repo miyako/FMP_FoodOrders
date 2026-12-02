@@ -55,7 +55,7 @@
 					"rowHeight": "28px",
 					"verticalAlign": "middle",
 					"resizingMode": "legacy",
-					"events": ["onSelectionChange"],
+					"events": ["onSelectionChange", "onDoubleClick"],
 					"columns": [
 						{
 							"name": "colNo",
@@ -304,6 +304,17 @@
 					"height": 32,
 					"text": "新しい注文を作成",
 					"method": "ObjectMethods/btnNewOrder.4dm",
+					"events": ["onClick"]
+				},
+				"btnEditOrder": {
+					"type": "button",
+					"focusable": false,
+					"left": 420,
+					"top": 616,
+					"width": 220,
+					"height": 32,
+					"text": "注文を編集",
+					"method": "ObjectMethods/btnEditOrder.4dm",
 					"events": ["onClick"]
 				}
 			}
