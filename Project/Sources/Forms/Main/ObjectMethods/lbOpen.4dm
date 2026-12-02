@@ -1,8 +1,3 @@
-var $dbgCol : Integer
-var $dbgRow : Integer
-LISTBOX GET CELL POSITION(*; "lbOpen"; $dbgCol; $dbgRow)
-LOG EVENT(Into system standard outputs; "fmpo lb code="+String(FORM Event.code)+" cell="+String($dbgCol)+","+String($dbgRow)+" len="+String(Form.orders.length))
-
 // 注文受付 list — selection drives the detail pane and the status buttons.
 // Keep the selected element in its own property (Form.selectedOrder): a
 // re-assignment of the dataSource resets the highlight (4dform listbox.md).
@@ -15,7 +10,6 @@ If (FORM Event.code=On Selection Change)
 End if
 
 If (FORM Event.code=On Double Clicked)
-	LOG EVENT(Into system standard outputs; "fmpo dblclick event fired")
 	var $col : Integer
 	var $row : Integer
 	LISTBOX GET CELL POSITION(*; "lbOpen"; $col; $row)

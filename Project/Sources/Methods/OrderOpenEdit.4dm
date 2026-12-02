@@ -10,7 +10,6 @@ var $form : cs.NewOrderForm
 var $window : Integer
 var $edited : cs.OrdersEntity
 
-LOG EVENT(Into system standard outputs; "fmpo edit open order="+$order.orderNo)
 $form:=cs.NewOrderForm.new()
 $form.loadOrder($order)
 
@@ -20,7 +19,6 @@ CLOSE WINDOW($window)
 
 // cancelled: the lists are untouched, keep the current selection
 $edited:=$form.createdOrder
-LOG EVENT(Into system standard outputs; "fmpo edit returned edited="+(Choose($edited=Null; "Null"; $edited.orderNo)))
 If ($edited=Null)
 	return
 End if
