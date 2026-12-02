@@ -1,13 +1,15 @@
 //%attributes = {"invisible":true}
 // Creates a menu row with a unique default name (no duplicate names),
-// refreshes the メニュー管理 list, selects the new row and drops the focus
-// straight into its メニュー名 cell with EDIT ITEM.
+// refreshes the メニュー管理 list and selects the new row (deferred — see
+// MenuSelectDeferred). With $edit it also drops the focus straight into
+// the new row's メニュー名 cell with EDIT ITEM.
 // Shared by the 新規メニューを作成 button and the capture/test scenarios.
 // Returns the new entity, or Null when the save failed.
 
+#DECLARE($edit : Boolean) -> $menu : cs.MenusEntity
+
 var $base; $name : Text
-var $i; $row : Integer
-var $menu : cs.MenusEntity
+var $i : Integer
 var $status : Object
 
 // unique default name: 新しいメニュー, 新しいメニュー 2, …
@@ -34,12 +36,9 @@ Form.menuNameBackup:=$menu.menuName
 OBJECT SET ENABLED(*; "stepperStock"; True)
 OBJECT SET ENABLED(*; "stepperPrice"; True)
 
-// highlight the new row (the dataSource sync alone can leave the list
-// without a visible selection) and focus its first enterable cell
-$row:=$menu.indexOf(Form.menus)
-If ($row>=0)
-	LISTBOX SELECT ROW(*; "lbMenus"; $row+1)
-	EDIT ITEM(*; "lbMenus"; $row+1)
-End if
+// highlight the new row (and edit it, if requested) — deferred via CALL
+// FORM: the list re-renders at the end of this cycle and would wipe a
+// same-cycle selection (see MenuSelectDeferred)
+CALL FORM(Current form window; Formula(MenuSelectDeferred); $menu; $edit)
 
 return $menu

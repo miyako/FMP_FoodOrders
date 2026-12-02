@@ -20,17 +20,21 @@ If (Form.__hop=1)
 	Form.__hop:=2
 	FORM GOTO PAGE(3)
 	var $menu : cs.MenusEntity
-	$menu:=CreateMenuRow
+	$menu:=CreateMenuRow(False)  // no cell editor: POST KEY does not reach it
+	Form.__menu:=$menu
 	Form.__hop:=3
 	CALL FORM(Current form window; Formula(capture_newmenu); $path)
 	return
 End if
 
 If (Form.__hop=3)
-	// dismiss the cell editor with Return: On Data Change re-sorts and
-	// re-selects — the hop boundary lets the refreshed list render
+	// replicate exactly what lbMenus On Data Change does when the renamed
+	// cell commits: re-sort the dataSource, re-point selectedMenu, and
+	// defer the visible re-select by one cycle (MenuSelectDeferred)
 	Form.__hop:=4
-	POST KEY(13; 0; 1)
+	Form.menus:=ds.Menus.all().orderBy("menuName")
+	Form.selectedMenu:=Form.__menu
+	CALL FORM(Current form window; Formula(MenuSelectDeferred); Form.__menu; False)
 	CALL FORM(Current form window; Formula(capture_newmenu); $path)
 	return
 End if

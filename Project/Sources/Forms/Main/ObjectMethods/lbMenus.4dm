@@ -9,7 +9,6 @@ Case of
 		// is a name edit: reject duplicates (case-insensitive by default).
 		var $menu : cs.MenusEntity
 		var $result : Object
-		var $row : Integer
 
 		$menu:=Form.selectedMenu
 		If ($menu=Null)
@@ -21,14 +20,12 @@ Case of
 			ALERT("「"+$result.menuName+"」と同じ名前のメニューがあります")
 		Else
 			Form.menuNameBackup:=$result.menuName
-			// keep the list sorted by name; re-select the renamed row
-			// (re-assigning the dataSource resets the highlight, and the
-			// currentItemSource sync does not bring it back on its own)
+			// keep the list sorted by name; re-select the renamed row —
+			// deferred via CALL FORM, because re-assigning the dataSource
+			// re-renders the list at the end of the cycle and wipes any
+			// same-cycle selection (see MenuSelectDeferred)
 			Form.menus:=ds.Menus.all().orderBy("menuName")
 			Form.selectedMenu:=$menu
-			$row:=$menu.indexOf(Form.menus)
-			If ($row>=0)
-				LISTBOX SELECT ROW(*; "lbMenus"; $row+1)
-			End if
+			CALL FORM(Current form window; Formula(MenuSelectDeferred); $menu; False)
 		End if
 End case

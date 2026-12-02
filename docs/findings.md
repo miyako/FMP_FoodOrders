@@ -293,3 +293,26 @@ On Startup → Start が `CALL WORKER(1; Current method name; {})` で worker 1
   で検証できる（最後のクリック/キーボード選択のセルを返す）。
   新規メニューのキャプチャでは Return 確定後も row=8 が保持される
   （期待値と一致）を確認済み。
+
+## 同一サイクルの選択は再描画に消される — CALL FORM で 1 サイクル遅らせる
+
+dataSource の再代入（`Form.menus:=…orderBy(...)`）の**同じサイクル内**で
+選択を操作しても、サイクル末の再描画がそれを上書きする。これは
+`Form.selectedMenu:=$entity` も、直後の `LISTBOX SELECT ROW` も同じで、
+「新規行を作って選択したのに選択表示が出ない」原因だった
+（FORM SCREENSHOT が同じサイクルの描画前状態を撮るのと同型の問題）。
+
+対処: 選択（と必要なら EDIT ITEM）を `CALL FORM(Current form window;
+Formula(MenuSelectDeferred); $menu; $edit)` で **次のサイクルへ送る**。
+MenuSelectDeferred はその時点の `indexOf(Form.menus)` で行位置を計算し
+`LISTBOX SELECT ROW` するので、並べ替え後の位置でも正しい。
+
+検証上の注意（2つつまずいた点）:
+- `LISTBOX GET CELL POSITION` は「最後のクリック/キーボード選択のセル」を
+  返すだけなので、可視ハイライトの証拠にならない（編集中も row を返す）。
+- セルエディタへの `POST KEY` は CALL FORM のヘルパからは届かなかった
+  （値が変わらないので On Data Change も発火しない）。コミット経路は、
+  On Data Change が実行するのと同じ文（再代入 + selectedMenu + 
+  MenuSelectDeferred）をヘルパから直接実行して再現した。
+- 可視ハイライトの判定は PNG の行背景色の差分で行った
+  （非選択行 (30,30,30) に対し選択行 (69,69,69)、行ピッチ 28px）。

@@ -4,7 +4,7 @@
 If (FORM Event.code=On Clicked)
 	var $menu : cs.MenusEntity
 
-	$menu:=CreateMenuRow
+	$menu:=CreateMenuRow(True)
 	If ($menu=Null)
 		ALERT("メニューを作成できませんでした")
 	End if
