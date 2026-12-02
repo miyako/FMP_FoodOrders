@@ -3,11 +3,11 @@
 
 property cart : Collection
 property selectedCart : Object
-// host — the object (typically the caller's Form) that receives the created
-// order after a successful create(). Same-process dialogs can pass an entity
-// back through it; Null when the form is opened without a host (DIALOG
-// without formData, e.g. captures).
-property host : Object
+// createdOrder — the order entity created by create(), Null until then.
+// The instance is passed to DIALOG as formData (Form inside the dialog IS
+// this instance), so after DIALOG returns the caller reads the entity
+// straight off the instance it created — no host object needed.
+property createdOrder : cs.OrdersEntity
 
 Class constructor
 
@@ -84,9 +84,8 @@ Function create() : Object
 	$manager:=cs.OrderManager.new()
 	$result:=$manager.createOrder(This.cart)
 	If ($result.success)
-		// hand the created entity back to the caller (see btnNewOrder)
-		If (This.host#Null)
-			This.host.returnOrder:=$result.order
-		End if
+		// hand the created entity back to the caller: it stays on this
+		// instance, which the caller still holds after DIALOG returns
+		This.createdOrder:=$result.order
 	End if
 	return $result

@@ -290,10 +290,10 @@ $m1.drop()
 $m2.drop()
 
 // ---------------------------------------------------------------- section 8
-// NewOrderForm host write-back: the dialog passes the created entity back
-// to the caller's Form object through This.host (the DIALOG formData round
-// trip used by btnNewOrder).
-LOG EVENT(Into system standard outputs; "S8 host round trip")
+// NewOrderForm createdOrder hand-off: the dialog passes the created entity
+// back on the form class instance itself (the DIALOG formData round trip
+// used by btnNewOrder).
+LOG EVENT(Into system standard outputs; "S8 createdOrder hand off")
 
 var $coffee8 : cs.MenusEntity
 $coffee8:=ds.Menus.query("menuName = :1"; "アイスコーヒー").first()
@@ -302,7 +302,6 @@ $coffee8.save()
 
 var $form : cs.NewOrderForm
 $form:=cs.NewOrderForm.new()
-$form.host:=New object("returnOrder"; Null)
 
 var $row : Object
 For each ($row; $form.cart)
@@ -314,12 +313,12 @@ End for each
 $res:=$form.create()
 
 var $back : cs.OrdersEntity
-$back:=$form.host.returnOrder
+$back:=$form.createdOrder
 If ($res.success) && ($back#Null) && ($back.orderNo="0008") && ($back.orderItems.length=1)
-	$log:=$log+"host round trip OK\n"
+	$log:=$log+"createdOrder hand off OK\n"
 Else
 	$failures:=$failures+1
-	$log:=$log+"FAIL host round trip: success="+String($res.success)+" back="+(Choose($back=Null; "Null"; $back.orderNo))+"\n"
+	$log:=$log+"FAIL createdOrder hand off: success="+String($res.success)+" back="+(Choose($back=Null; "Null"; $back.orderNo))+"\n"
 End if
 
 // cleanup: the created order and its items, and the borrowed stock

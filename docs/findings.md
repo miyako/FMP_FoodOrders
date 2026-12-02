@@ -316,3 +316,40 @@ MenuSelectDeferred はその時点の `indexOf(Form.menus)` で行位置を計�
   MenuSelectDeferred）をヘルパから直接実行して再現した。
 - 可視ハイライトの判定は PNG の行背景色の差分で行った
   （非選択行 (30,30,30) に対し選択行 (69,69,69)、行ピッチ 28px）。
+
+## NewOrder の ORDA 受け渡しを作り直す (2026-12-02)
+
+ユーザーの指摘で作り直した経緯。host オブジェクトも returnOrder も撤去。
+
+- **エンティティセレクションは既定で shareable**: `query()` / `all()` が
+  返す selection に `.add()` すると
+  `1637 このエンティティセレクションは変更できません`。alterable にする
+  には生成時に `.copy()` — Main form の On Load で
+  `Form.orders:=ds.Orders.query(...).orderBy(...).copy()` として保持する
+  (フォームと同じプロセス内で完結するので安全)。`.or(entity)` は非破壊
+  で新しい selection を返すが、それを Form.orders に再代入すると
+  dataSource 再代入になり再描画で選択表示が消える — 結局同じ罠。
+- **窓渡しはインスタンス自身で**: DIALOG に渡したフォームクラス
+  インスタンスは呼び出し側でまだ手元にある (formData は formClass より
+  優先 so Form===インスタンス)。create() が `This.createdOrder:=$entity`
+  しておけば、DIALOG 後に `$form.createdOrder` を読むだけ。host オブジェ
+  クトや Form.returnOrder は不要。
+- **リストは in-place で伸ばす**: `Form.orders.add($new)` なら dataSource
+  を再代入しないので現在行の選択表示が生き残り、新しい行は末尾
+  (orderNo 最大) に付加される。
+- **選択表示は 2 段階で固定する** (OrderSelectDeferred):
+  - N+1 サイクル: `Form.selectedOrder:=$order` + OrderSelectSync。詳細
+    ペインは更新されるが行ハイライトは描かれない。
+  - N+1 で `LISTBOX SELECT ROW` を同時に実行してはならない: 追加行はまだ
+    リストボックスに索引されておらず、コマンドが currentItemSource
+    binding 経由で Null を書き戻し、次に `Form.selectedOrder.orderNo` を
+    読むと `オブジェクトあるいはコレクションが想定されています` で落ちる
+    (シンタックスエラーダイアログは「オブジェクトあるいはコレクションが
+    想定されています」+ 該当行のソースを表示)。
+  - N+2 サイクル: `LISTBOX SELECT ROW(*; "lbOpen"; indexOf+1)` — これが
+    ハイライトを描く。ピクセル検証は行背景 (70,70,70) (以前 (69,69,69)
+    と記録したのはアンチエイリアスの隣接値)。
+- TestAll はシード前提の数値チェック (orders=7, nextOrderNo=0008) をする
+  ので、ライブデータやキャプチャ後のデータでは失敗する。検証は Data を
+  全消去して SeedData に再シードさせたコピーで行う (SeedData は 3 表が
+  すべて空のときだけシードする)。

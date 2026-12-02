@@ -1,7 +1,7 @@
 //%attributes = {"invisible":true}
 // Scenario captures for UI states that need a selection or a cart entry.
 // Usage: --startup-method CaptureScenario --user-param "<scenario>:<abs/out.png>"
-// Scenarios: main-selected | main-menu-selected | neworder-qty
+// Scenarios: main-selected | main-menu-selected | neworder-added | neworder-qty | newmenu
 // The output path travels to the form's process as a CALL FORM parameter:
 // Form is undefined in the startup process (no form context yet), and with a
 // formClass form a pre-DIALOG Form assignment never reaches the instance.
@@ -39,16 +39,22 @@ Case of
 	: ($scenario="neworder-host")
 		// the real btnNewOrder path: the form class instance is created here
 		// and passed to DIALOG as formData (Form inside the dialog IS the
-		// instance) — verifies the host round-trip channel renders correctly
+		// instance) — verifies the formData-instance pattern renders correctly
 		// untyped on purpose: the scenario writes its dynamic __screenshotPath
 		// property on the instance (typed access would warn 550.26)
 		var $form : Object
 		$form:=cs.NewOrderForm.new()
-		$form.host:=New object("returnOrder"; Null)
 		$form.__screenshotPath:=$path
 		$window:=Open form window("NewOrder"; Plain form window; Horizontally centered; Vertically centered)
 		DIALOG("NewOrder"; $form; *)
 		CALL FORM($window; Formula(capture_and_accept))
+	: ($scenario="neworder-added")
+		// the advised hand-off verified at the pixel level: create through
+		// the form class instance, Form.orders.add($new) (no dataSource
+		// reassignment), select the new row, screenshot page 1
+		$window:=Open form window("Main"; Plain form window; Horizontally centered; Vertically centered)
+		DIALOG("Main"; *)
+		CALL FORM($window; Formula(capture_neworder_added); $path)
 	: ($scenario="neworder-qty")
 		// temporary stock so the cart can demonstrate ＋: restored after capture
 		var $coffee : cs.MenusEntity

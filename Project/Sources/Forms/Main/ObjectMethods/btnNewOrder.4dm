@@ -1,12 +1,8 @@
 // Opens the NewOrder dialog as a modal child (blocking DIALOG: the method
-// resumes when the dialog closes). The dialog's form class instance is
-// created here and passed to DIALOG as formData, so Form inside the dialog
-// IS this instance; it writes the created order back through the host
-// property — same process, so the caller's Form object is shared by
-// reference (an entity travels the Form object in both directions).
-// On return the new order is selected in the list (DIALOG formData takes
-// priority over the form class: without the explicit instance the class
-// would be auto-instantiated and there would be no channel back).
+// resumes when the dialog closes). The form class instance is created here
+// and passed to DIALOG as formData — DIALOG formData takes priority over
+// the form class, so Form inside the dialog IS this instance, and the
+// created order entity is read straight off it after the dialog closes.
 
 If (FORM Event.code=On Clicked)
 	var $form : cs.NewOrderForm
@@ -14,21 +10,27 @@ If (FORM Event.code=On Clicked)
 	var $new : cs.OrdersEntity
 
 	$form:=cs.NewOrderForm.new()
-	$form.host:=Form
 
 	$window:=Open form window("NewOrder"; Plain form window; Horizontally centered; Vertically centered)
 	DIALOG("NewOrder"; $form)
 	CLOSE WINDOW($window)
 
 	// cancelled: the lists are untouched, keep the current selection
-	$new:=Form.returnOrder
-	Form.returnOrder:=Null
+	$new:=$form.createdOrder
 	If ($new=Null)
 		return
 	End if
 
-	Form.orders:=ds.Orders.query("served = :1"; False).orderBy("orderNo")
-	Form.menus:=ds.Menus.all().orderBy("menuName")
-	Form.selectedOrder:=$new
-	OrderSelectSync
+	// grow the selection in place. Reassigning the dataSource
+	// (Form.orders:=ds.Orders.query(...)) re-renders the list and wipes the
+	// highlight; .add() keeps the same selection object, so the current row
+	// stays selected and the new row can simply become the current one.
+	// The new order carries the highest orderNo, so appending preserves the
+	// orderNo sort.
+	Form.orders.add($new)
+	// the visible selection takes two deferred cycles (see
+	// OrderSelectDeferred): the binding must land after the re-render that
+	// absorbs the appended row, and LISTBOX SELECT ROW only resolves the
+	// new row one cycle after that
+	CALL FORM(Current form window; Formula(OrderSelectDeferred); $new)
 End if
