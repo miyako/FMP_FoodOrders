@@ -4,6 +4,7 @@
 
 #DECLARE($path : Text)
 
+
 var $i; $tries; $win : Integer
 var $done : Boolean
 var $title; $report : Text
@@ -37,5 +38,7 @@ If ($win=0)
 	return
 End if
 
-Form.__screenshotPath:=$path
+// no Form object here (SmokeInWorker is not a form method — assigning to
+// Form raises 「未定義のオブジェクトです」): capture_and_accept falls back to
+// reading the path from --user-param, which SmokeRealStartup passed through
 CALL FORM($win; Formula(capture_and_accept))

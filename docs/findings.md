@@ -258,3 +258,24 @@ startup method を用意し、パスは `--user-param` から直接読む
   `OBJECT Get pointer(Object named; "lbOpen")`、`Object with focus` 等
   （`*` を渡すのは OBJECT SET ENABLED/TITLE 系）。検証用の一次コードで
   `OBJECT Get pointer(*; "lbOpen")` と書いてしまった。
+
+## 実起動のスモークテスト（--startup-method と process 1）
+
+GUI の 4D で `--startup-method=<method>` を付けて起動すると、そのメソッドは
+**process 1 で実行される**（LOG EVENT で Current process を確認、21.2 LTS）。
+On Startup → Start が `CALL WORKER(1; Current method name; {})` で worker 1
+に積んだタスクは、startup method が process 1 を離さない限り実行されない
+（wait ループが process 1 を占有し続けるため飢餓状態になる）。そこで:
+
+- スモーク側から `Start(New object())` を直接呼んで同じプロセス内で
+  メインウィンドウを開く（Start の再利用チェックにより、後から届く
+  キュー済み Start が二重ウィンドウを作ることもない）。
+- `CALL WORKER(1; ...)` を process 1 から呼ぶのは自己キューイングで、
+  `QUIT 4D` の前には一度も走らない。
+- `CALL FORM` のタスクは対象プロセスがアイドルになったときに初めて
+  届く。`CALL FORM` の後に `DELAY PROCESS` の待ちループを回すと、
+  そのキャプチャタスクは永遠に実行されない — メソッドを return して
+  プロセスをアイドルさせ、キャプチャ側の `QUIT 4D` に後始末を任せる。
+- フォームメソッドでない場所での `Form.xxx:=` は実行時エラー
+  （「未定義のオブジェクトです」）。capture_and_accept は
+  `--user-param` からのフォールバックを持つので、それに委ねる。

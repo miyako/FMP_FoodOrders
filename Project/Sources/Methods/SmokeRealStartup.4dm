@@ -15,20 +15,14 @@ If ($userParamValue="")
 	return
 End if
 
-CALL WORKER(1; "SmokeInWorker"; $userParamValue)
+// --startup-method runs in process 1 (measured 21.2 LTS), and the Start
+// task that On Startup queued via CALL WORKER(1; ...) is starved behind us:
+// our wait loop never lets process 1 go idle. So open the Main window here,
+// in this very process — which is also the window's own process, exactly
+// what the SmokeInWorker window search needs.
+Start(New object())
+SmokeInWorker($userParamValue)
 
-// wait for the worker to produce its artifact, then quit (the GUI process
-// must not outlive the capture)
-var $png; $log : 4D.File
-$png:=File($userParamValue)
-$log:=File($userParamValue+".log")
-var $wait : Integer
-For ($wait; 1; 120)
-	DELAY PROCESS(Current process; 30)
-	If ($png.exists || $log.exists)
-		DELAY PROCESS(Current process; 60)  // let the write settle
-		QUIT 4D
-		return
-	End if
-End for
-QUIT 4D
+// return so process 1 goes idle: only then is the CALL FORM
+// (capture_and_accept) task delivered — it writes the PNG and quits the
+// application. Waiting here (DELAY PROCESS / QUIT 4D) would starve it.
