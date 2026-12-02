@@ -1,16 +1,28 @@
-# オーダー管理 (FMP_FoodOrders)
+![version](https://img.shields.io/badge/version-21.2%20LTS-3B69E9)
 
-Claris FileMaker サンプルアプリ **app0137「オーダー管理」**（屋台向け注文管理）を
-**4D 21.2 LTS** プロジェクトに移植したものです。
+# FMP_FoodOrders
 
-- 原典: <https://content.claris.com/jpapps/0137>（`fm/オーダー管理.fmp12`）
-- 移植先: 4D 21.2 LTS (build 100695)、プロジェクトモード、ORDA + フォームクラス
-- 検証: tool4d によるヘッドレステスト 24 項目（`Project/Sources/Methods/TestAll.4dm`）と
-  4D GUI での実行キャプチャ（`docs/captures/run-*.png`）
+A 4D 21.2 LTS port of the Claris FileMaker sample app **app0137 "オーダー管理"**
+(order management for a food stall). The schema, the sample data and the
+workflows are carried over from the FileMaker file; the UI is rebuilt in
+project mode with ORDA and form classes.
 
-## 起動方法
+- Original: <https://content.claris.com/jpapps/0137> (`fm/オーダー管理.fmp12`)
+- Target: 4D 21.2 LTS (build 100695), project mode, ORDA + form classes
+- Verified by 24 headless tests run with tool4d
+  (`Project/Sources/Methods/TestAll.4dm`) and by runtime captures taken in
+  the 4D GUI (`docs/captures/run-*.png`, `docs/captures/ui2-*.png`)
 
-4D 21.2 LTS で `FMP_FoodOrders.4DProject` を開くか、CLI から:
+## Requirements
+
+- 4D 21.2 LTS or later (verified with build 100695 on macOS)
+- No network access, no components, no API keys -- everything runs locally
+- The sample data file `Data/data.4DD` is committed to the repository
+
+## Getting started
+
+Open `Project/FMP_FoodOrders.4DProject` in 4D 21.2 LTS, or from the command
+line:
 
 ```sh
 "/Applications/4D 21.2 LTS (100695)/4D.app/Contents/MacOS/4D" \
@@ -18,63 +30,108 @@ Claris FileMaker サンプルアプリ **app0137「オーダー管理」**（屋
   --data    /path/to/FMP_FoodOrders/Data/data.4DD
 ```
 
-初回起動時に On Startup が `SeedData`（FileMaker からの逐語的なサンプルデータ）を
-流し込み、`Start` がメインウィンドウを開きます。
+On startup, `SeedData` loads the sample data carried over verbatim from the
+FileMaker original, and `Start` opens the main window:
 
-## 画面構成
+![First launch](docs/captures/run-startup.png)
 
-| タブ | 内容 | 元の FileMaker 画面 |
+## Running the demo
+
+The UI is Japanese only (see "Porting decisions" below); tab names are given
+here with an English gloss.
+
+| Tab | Content | Original FileMaker screen |
 |---|---|---|
-| 注文受付 | 未会計・未提供の注文一覧 + 選択注文の明細と合計、会計/提供ボタン（行選択時のみ操作可） | スクリーン 1 |
-| 過去の注文 | 提供済み注文の一覧（番号/日時/点数/小計/消費税額/合計） | スクリーン 1 の切替 |
-| メニュー管理 | メニュー名・単価・在庫数のメンテナンス | スクリーン 2 |
-| 新しい注文 | カートに数量を入れて注文作成（在庫チェック、税計算） | ポップアップ相当 |
+| 注文受付 (order taking) | Open (not yet paid, not yet served) orders + the items and total of the selected order; Pay / Serve buttons, enabled only when a row is selected | Screen 1 |
+| 過去の注文 (past orders) | Served orders (number / date / item count / subtotal / tax / total) | Toggle on screen 1 |
+| メニュー管理 (menu management) | Maintenance of menu names, prices and stock counts | Screen 2 |
+| 新しい注文 (new order) | Build an order into the cart (stock check, tax calculation) | Equivalent of the pop-up |
 
-## FileMaker → 4D 対応
+### Order taking (注文受付)
+
+![Order taking tab](docs/captures/ui2-Main-p1-base.png)
+
+Selecting a row shows its items and total and enables the Pay / Serve
+buttons:
+
+![Order selected](docs/captures/ui2-Main-p1-selected.png)
+
+### Past orders (過去の注文)
+
+![Past orders tab](docs/captures/run-Main-p2.png)
+
+### Menu management (メニュー管理)
+
+![Menu management tab](docs/captures/ui2-Main-p3-selected.png)
+
+### New order (新しい注文)
+
+Quantities are entered per row and capped at the stock count:
+
+![New order form](docs/captures/ui2-NewOrder-qty.png)
+
+### The original FileMaker app
+
+For comparison, the original sample app (`docs/ref/ss-0137-1.png`):
+
+![Original FileMaker screen 1](docs/ref/ss-0137-1.png)
+
+## How it works
 
 | FileMaker | 4D |
 |---|---|
-| テーブル Menus / Orders / OrderItems（UUID 主キー） | 同名テーブル、`ID` は longint 自動採番、元 UUID は `fmUUID` (Text) 列に逐語保存 |
-| リレーション OrderItems::orderID → Orders | Many-to-one `order` / One-to-many `orderItems`（catalog の D001/D002） |
+| Tables Menus / Orders / OrderItems (UUID primary keys) | Tables of the same name; `ID` is an auto-increment longint, the original UUID is kept verbatim in a `fmUUID` (Text) column |
+| Relation OrderItems::orderID → Orders | Many-to-one `order` / one-to-many `orderItems` (catalog D001/D002) |
 | OrderItems::menuID → Menus | `menu` / `menus` |
-| 計算フィールド（明細金額・小計・税・合計・点数） | エンティティクラスの computed attributes（`OrdersEntity` / `OrderItemsEntity`） |
-| 注文番号の自動採番 | `cs.OrderManager.nextOrderNo()`（`max(orderNo)+1` をゼロ埋め 4 桁） |
-| 消費税（税率 0.1、端数処理 切捨/四捨五入/切上げ） | `taxRate` / `taxRounding` を注文に保存、`taxAmount` で計算 |
-| レイアウト | `.4DForm`（`Project/Sources/Forms/Main` / `NewOrder`） |
-| スクリプト | プロジェクトメソッド + フォームクラス `cs.NewOrderForm` / `cs.OrderManager` |
+| Calculated fields (line amount, subtotal, tax, total, item count) | Computed attributes on the entity classes (`OrdersEntity` / `OrderItemsEntity`) |
+| Automatic order numbering | `cs.OrderManager.nextOrderNo()` (`max(orderNo)+1`, zero-padded to 4 digits) |
+| Consumption tax (rate 0.1; rounding down / nearest / up) | `taxRate` / `taxRounding` stored on the order, computed by `taxAmount` |
+| Layouts | `.4DForm` (`Project/Sources/Forms/Main` / `NewOrder`) |
+| Scripts | Project methods + form classes `cs.NewOrderForm` / `cs.OrderManager` |
 
-## 移植上の判断
+## Porting decisions
 
-- **UI は日本語固定**。原典が日本語専用サンプルのため XLIFF 化は見送り、
-  文字列はフォーム/メソッドに直接記述しています。
-- **在庫 0 のメニューをそのまま再現**。原典のスクリーンショット（`docs/ref/`）では
-  在庫が入力された状態で撮られていますが、ファイル内の実データは 0 のため
-  データを優先しました（メニュー管理タブで在庫を入力すると注文できます）。
-- FileMaker 固有の要素（gSystem / systemDefault のグローバル、書式用テーブル等）は
-  移植対象から除外しました。
-- ジャーナルは無効化（`journal_file_enabled="false"`。デモでジャーナル警告を出さないため）。
-- 税率 0.1 と端数処理のデフォルト「切捨」はコード内定数です。
+- **The UI stays Japanese.** The original is a Japanese-only sample, so XLIFF
+  localisation was skipped; strings are written directly in the forms and
+  methods.
+- **Menus with 0 stock are reproduced as-is.** The original screenshots
+  (`docs/ref/`) were taken with stock filled in, but the data inside the file
+  has 0, so the data wins (enter stock on the menu management tab and the
+  items become orderable).
+- FileMaker-specific plumbing (the gSystem / systemDefault globals, the
+  formatting tables and similar) was left out of the port.
+- The journal is disabled (`journal_file_enabled="false"`, so the demo does
+  not show journal warnings).
+- The tax rate 0.1 and the default rounding (down) are constants in the code.
 
-## 検証
+## Operating the demo
+
+The demo is designed to need minimal keyboard input. The only field that
+requires typing is the menu name. Everything else:
+
+- Menu stock and price: steppers below the list (price steps of 10 yen)
+- Deleting a menu: select a row, then Delete (with a confirmation dialog).
+  A menu that appears in past orders cannot be deleted (Menus ← OrderItems
+  is `integrity="reject"`)
+- Cart quantities: select a row, then the − / ＋ buttons (capped at stock)
+- Numeric columns are right-aligned for display and editing
+- A new menu is created with a non-conflicting default name and focus moves
+  straight to its メニュー名 cell (`EDIT ITEM`). Duplicate menu names are
+  rejected on save.
+
+## Verification
 
 ```sh
-# ヘッドレステスト（24 項目、PASS マーカーを標準出力へ）
+# headless tests (24 checks, PASS markers on stdout)
 tool4d --startup-method=TestAll --skip-onstartup \
   --project "$PWD/Project/FMP_FoodOrders.4DProject" \
   --data "$PWD/Data/data.4DD" --create-data
 ```
 
-**操作方針（キーボード入力の最小化）**: キーボード入力が必要なのは
-メニュー名だけ。それ以外は —
-- メニューの 在庫数・単価: 一覧下の stepper（単価は 10 円刻み）
-- メニューの削除: 行を選んで 削除（確認ダイアログ付き）。注文履歴のある
-  メニューは削除できない（Menus ← OrderItems は integrity="reject"）
-- カートの数量: 行を選んで ／ ＋ ボタン（在庫数で頭打ち）
-- 数値列は表示・編集とも右揃え
-- 新規メニューは重複しない既定名で作成し、直ちにその行の メニュー名 セルへ
-  フォーカス（`EDIT ITEM`）。メニュー名の重複は登録時に拒否される。
+## Repository layout
 
-`docs/captures/` には 4D GUI での実行キャプチャ（`run-*.png`、`ui2-*.png`）と
-fourdform による静的プレビュー（`static-*.png`）、原典のスクリーンショット
-（`docs/ref/ss-0137-*.png`）があります。移植過程で判明した落とし穴は
-`docs/findings.md` にまとめています。
+- `docs/captures/` -- runtime captures taken in the 4D GUI (`run-*.png`,
+  `ui2-*.png`) and static previews rendered with fourdform (`static-*.png`)
+- `docs/ref/` -- screenshots of the original FileMaker sample
+- `docs/findings.md` -- pitfalls discovered during the port
+- `fm/` -- the original `.fmp12` file
