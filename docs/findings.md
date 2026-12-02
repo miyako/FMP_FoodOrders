@@ -206,3 +206,31 @@ startup method を用意し、パスは `--user-param` から直接読む
   在庫数・単価）や ＋／－ ボタン（カートの数量）で実装した。stepper の
   書き込みはリストボックスの自動保存対象外なので、On Data Change で
   `entity.save()` が必要。
+
+## フォーム間での受け渡し（同一プロセスの DIALOG 往復）
+
+- **formClass フォームに `DIALOG($form; $formData)` と formData を渡すと、
+  フォームクラスは自動インスタンス化されない**（formData が優先）。
+  逆にこれを利用する: 呼び出し側で `cs.NewOrderForm.new()` して自分で
+  インスタンスを作り、**そのインスタンスを formData として渡す**と、
+  ダイアログ内の `Form` がそのインスタンスそのものになり、バインディングも
+  メソッドも全部生きる。実行キャプチャで、自動インスタンス化と
+  バイト等価の描画になることを確認済み。
+- 同一プロセスなら、呼び出し側の `Form` オブジェクトへの参照を
+  インスタンスに持たせれば**エンティティを双方向で受け渡しできる**:
+  `$form.host:=Form` → ダイアログ側の `create()` が
+  `This.host.returnOrder:=$result.order` → DIALOG 復帰後に呼び出し側が
+  `Form.returnOrder` を読む。キャンセル時は書き込まないので
+  `Null` 判定で区別できる。
+- プログラムで `Form.selectedOrder:=entity` としてもリストボックスの
+  選択ハイライトは currentItemSource バインディングで動くが、
+  **On Selection Change イベントは飛ばない**。明細ペインやボタン状態の
+  同期は lbOpen から `OrderSelectSync`（プロジェクトメソッド）に切り出し、
+  呼び出し側から明示的に呼ぶ。
+- エンティティを長く保持してから `save()` すると、その間に別インスタンス
+  （createOrder 内部の `ds.Menus.get()` など）が同じレコードを保存した場合に
+  stamp エラーになる。保存前に `reload()`。
+- 共有マシンで複数セッションが同じ .4DD を開いていると、他セッションの
+  テストがレコードを書き込む（今日の実例: 見知らぬ注文 0008/0009 と
+  Menus stamp エラー）。TestAll の失敗はまず**データの汚染**を疑い、
+  S1 の seed 数チェックで切り分ける。

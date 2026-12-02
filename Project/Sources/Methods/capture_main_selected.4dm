@@ -13,12 +13,7 @@ End if
 
 If (Form.orders.length>0)
 	Form.selectedOrder:=Form.orders[0]
-	Form.selectedItems:=Form.selectedOrder.orderItems
-	If (Form.selectedOrder.paid)
-		OBJECT SET TITLE(*; "btnTogglePaid"; "未会計にする")
-	End if
-	OBJECT SET ENABLED(*; "btnTogglePaid"; True)
-	OBJECT SET ENABLED(*; "btnServe"; True)
+	OrderSelectSync
 End if
 
 Form.__screenshotPath:=$path

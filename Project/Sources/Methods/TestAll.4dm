@@ -289,6 +289,51 @@ End if
 $m1.drop()
 $m2.drop()
 
+// ---------------------------------------------------------------- section 8
+// NewOrderForm host write-back: the dialog passes the created entity back
+// to the caller's Form object through This.host (the DIALOG formData round
+// trip used by btnNewOrder).
+LOG EVENT(Into system standard outputs; "S8 host round trip")
+
+var $coffee8 : cs.MenusEntity
+$coffee8:=ds.Menus.query("menuName = :1"; "アイスコーヒー").first()
+$coffee8.stock:=5
+$coffee8.save()
+
+var $form : cs.NewOrderForm
+$form:=cs.NewOrderForm.new()
+$form.host:=New object("returnOrder"; Null)
+
+var $row : Object
+For each ($row; $form.cart)
+	If ($row.name="アイスコーヒー")
+		$row.qty:=2
+	End if
+End for each
+
+$res:=$form.create()
+
+var $back : cs.OrdersEntity
+$back:=$form.host.returnOrder
+If ($res.success) && ($back#Null) && ($back.orderNo="0008") && ($back.orderItems.length=1)
+	$log:=$log+"host round trip OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL host round trip: success="+String($res.success)+" back="+(Choose($back=Null; "Null"; $back.orderNo))+"\n"
+End if
+
+// cleanup: the created order and its items, and the borrowed stock
+If ($back#Null)
+	$back.orderItems.drop()
+	$back.reload()
+	$back.drop()
+End if
+// createOrder decremented the stock through its own entity instance:
+// reload or the restore save fails on a stale stamp
+$coffee8.reload()
+$coffee8.stock:=0
+$coffee8.save()
+
 LOG EVENT(Into system standard outputs; $log)
 
 // gate on the marker, never on the exit code

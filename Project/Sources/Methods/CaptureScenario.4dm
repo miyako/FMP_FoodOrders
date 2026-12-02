@@ -36,6 +36,19 @@ Case of
 		$window:=Open form window("Main"; Plain form window; Horizontally centered; Vertically centered)
 		DIALOG("Main"; *)
 		CALL FORM($window; Formula(capture_newmenu); $path)
+	: ($scenario="neworder-host")
+		// the real btnNewOrder path: the form class instance is created here
+		// and passed to DIALOG as formData (Form inside the dialog IS the
+		// instance) — verifies the host round-trip channel renders correctly
+		// untyped on purpose: the scenario writes its dynamic __screenshotPath
+		// property on the instance (typed access would warn 550.26)
+		var $form : Object
+		$form:=cs.NewOrderForm.new()
+		$form.host:=New object("returnOrder"; Null)
+		$form.__screenshotPath:=$path
+		$window:=Open form window("NewOrder"; Plain form window; Horizontally centered; Vertically centered)
+		DIALOG("NewOrder"; $form; *)
+		CALL FORM($window; Formula(capture_and_accept))
 	: ($scenario="neworder-qty")
 		// temporary stock so the cart can demonstrate ＋: restored after capture
 		var $coffee : cs.MenusEntity
