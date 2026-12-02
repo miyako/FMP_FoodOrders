@@ -89,6 +89,43 @@ For comparison, the original sample app (`docs/ref/ss-0137-1.png`):
 | Layouts | `.4DForm` (`Project/Sources/Forms/Main` / `NewOrder`) |
 | Scripts | Project methods + form classes `cs.NewOrderForm` / `cs.OrderManager` |
 
+## Points of interest
+
+The most intricate piece of the port is the hand off between the orders /
+menus list boxes and the NewOrder dialog: how an entity travels out of the
+modal form class, and how the row highlight survives the round trip.
+
+- **Entity out of a modal dialog.** The caller instantiates `cs.NewOrderForm`
+  itself (`OrderOpenCreate` / `OrderOpenEdit`) and still holds the instance
+  after `DIALOG` returns, so `create()` hands the resulting entity back as
+  `This.createdOrder` -- no process or interprocess variables, and a cancelled
+  dialog is simply `Null`.
+- **Growing the list without losing the highlight.** On return the created
+  order is folded into the list with `Form.orders.add($new)`. Reassigning the
+  dataSource (`Form.orders:=ds.Orders.query(...)`) re-renders the list box and
+  wipes the highlight; `.add()` keeps the same entity selection object, so the
+  current row stays selected and the appended row only has to become current.
+  A cancelled dialog returns without touching either list.
+- **The two-stage deferred select** (`OrderSelectDeferred`). The list box
+  needs one cycle to absorb an appended row and one more before that row
+  position resolves. Stage 1 (next cycle, via `CALL FORM`) sets the
+  `Form.selectedOrder` binding and syncs the detail pane -- set in the same
+  cycle as the `.add()`, it is wiped by the end-of-cycle re-render. Stage 2
+  (the cycle after) runs `LISTBOX SELECT ROW` by the entity's position in the
+  selection: the binding alone populates the detail pane but paints nothing,
+  and running the command in stage 1 would write Null back through the
+  `currentItemSource` binding, because the appended row is not indexed yet.
+- **The same choreography on the menu list.** `MenuSelectDeferred` re-selects
+  (and optionally `EDIT ITEM`s) one cycle after a dataSource reassignment for
+  the same reason. And because a programmatic binding assignment moves the
+  highlight without firing `On Selection Change`, `OrderSelectSync` /
+  `MenuSelectSync` keep the detail panes and button states in step after
+  programmatic selections too.
+
+Worth reading: `Project/Sources/Methods/OrderOpenCreate.4dm`,
+`OrderSelectDeferred.4dm`, `MenuSelectDeferred.4dm` and
+`Project/Sources/Classes/NewOrderForm.4dm`.
+
 ## Porting decisions
 
 - **The UI stays Japanese.** The original is a Japanese-only sample, so XLIFF
