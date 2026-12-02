@@ -14,8 +14,7 @@ FORM GOTO PAGE(3)
 
 If (Form.menus.length>0)
 	Form.selectedMenu:=Form.menus[0]
-	OBJECT SET ENABLED(*; "stepperStock"; True)
-	OBJECT SET ENABLED(*; "stepperPrice"; True)
+	MenuSelectSync
 End if
 
 Form.__screenshotPath:=$path

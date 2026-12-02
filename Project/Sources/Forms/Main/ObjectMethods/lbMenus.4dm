@@ -3,16 +3,7 @@
 
 Case of
 	: (FORM Event.code=On Selection Change)
-		If (Form.selectedMenu=Null)
-			Form.menuNameBackup:=""
-			OBJECT SET ENABLED(*; "stepperStock"; False)
-			OBJECT SET ENABLED(*; "stepperPrice"; False)
-		Else
-			// remember the last accepted name: a duplicate edit reverts to it
-			Form.menuNameBackup:=Form.selectedMenu.menuName
-			OBJECT SET ENABLED(*; "stepperStock"; True)
-			OBJECT SET ENABLED(*; "stepperPrice"; True)
-		End if
+		MenuSelectSync
 	: (FORM Event.code=On Data Change)
 		// メニュー名 is the only enterable column, so any Data Change here
 		// is a name edit: reject duplicates (case-insensitive by default).

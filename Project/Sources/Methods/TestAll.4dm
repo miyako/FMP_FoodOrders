@@ -334,6 +334,55 @@ $coffee8.reload()
 $coffee8.stock:=0
 $coffee8.save()
 
+// ---------------------------------------------------------------- section 9
+// MenuDelete: a menu without orders is removed, a menu referenced by order
+// history is refused (Menus ← OrderItems is integrity="reject").
+LOG EVENT(Into system standard outputs; "S9 menu delete")
+
+var $testD : cs.MenusEntity
+$testD:=ds.Menus.new()
+$testD.menuName:="テストD"
+$testD.unitPrice:=100
+$testD.stock:=0
+$testD.save()
+
+$res:=MenuDelete($testD)
+If ($res.success) && (ds.Menus.query("menuName = :1"; "テストD").length=0)
+	$log:=$log+"unreferenced menu deleted OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL unreferenced menu delete: "+(Choose($res.success; "still there"; $res.error))+"\n"
+End if
+
+// referenced menu: create an order containing it, then deletion is refused
+$testD:=ds.Menus.new()
+$testD.menuName:="テストD"
+$testD.unitPrice:=100
+$testD.stock:=5
+$testD.save()
+
+var $delCart : Collection
+$delCart:=New collection(New object("menuID"; $testD.ID; "name"; $testD.menuName; "price"; $testD.unitPrice; "stock"; 5; "qty"; 1))
+$res:=$manager.createOrder($delCart)
+var $delOrder : cs.OrdersEntity
+$delOrder:=$res.order
+
+$res:=MenuDelete($testD)
+If ($res.success=False) && (Position("注文履歴"; $res.error)>0) && (ds.Menus.query("menuName = :1"; "テストD").length=1)
+	$log:=$log+"referenced menu delete refused OK\n"
+Else
+	$failures:=$failures+1
+	$log:=$log+"FAIL referenced menu delete: success="+String($res.success)+"\n"
+End if
+
+// cleanup: the temp order and its items, the temp menu, borrowed stock
+If ($delOrder#Null)
+	$delOrder.orderItems.drop()
+	$delOrder.reload()
+	$delOrder.drop()
+End if
+$testD.reload()
+$testD.drop()
 LOG EVENT(Into system standard outputs; $log)
 
 // gate on the marker, never on the exit code

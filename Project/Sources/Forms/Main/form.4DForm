@@ -441,6 +441,16 @@
 					"method": "ObjectMethods/btnNewMenu.4dm",
 					"events": ["onClick"]
 				},
+				"btnDeleteMenu": {
+					"type": "button",
+					"left": 590,
+					"top": 610,
+					"width": 90,
+					"height": 30,
+					"text": "削除",
+					"method": "ObjectMethods/btnDeleteMenu.4dm",
+					"events": ["onClick"]
+				},
 				"lblStockEdit": {
 					"type": "text",
 					"left": 250,

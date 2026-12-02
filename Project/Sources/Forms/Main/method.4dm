@@ -14,5 +14,6 @@ Case of
 		OBJECT SET ENABLED(*; "btnTogglePaid"; False)
 		OBJECT SET ENABLED(*; "btnServe"; False)
 		OBJECT SET ENABLED(*; "stepperStock"; False)
+		OBJECT SET ENABLED(*; "btnDeleteMenu"; False)
 		OBJECT SET ENABLED(*; "stepperPrice"; False)
 End case

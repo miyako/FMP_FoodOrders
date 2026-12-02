@@ -234,3 +234,9 @@ startup method を用意し、パスは `--user-param` から直接読む
   テストがレコードを書き込む（今日の実例: 見知らぬ注文 0008/0009 と
   Menus stamp エラー）。TestAll の失敗はまず**データの汚染**を疑い、
   S1 の seed 数チェックで切り分ける。
+
+- 削除ボタンは参照整合性を考慮する。catalog で `integrity="reject"` の
+  リレーション（Menus ← OrderItems）を持つメニューは、履歴があると
+  `drop()` が拒否される。UI では事前に `$menu.orderItems.length>0` を
+  見て理由を表示し（`MenuDelete` に切り出して TestAll からも検証）、
+  確認ダイアログ（`CONFIRM`）を挟む。
