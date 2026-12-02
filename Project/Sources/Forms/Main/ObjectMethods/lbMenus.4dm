@@ -9,6 +9,7 @@ Case of
 		// is a name edit: reject duplicates (case-insensitive by default).
 		var $menu : cs.MenusEntity
 		var $result : Object
+		var $row : Integer
 
 		$menu:=Form.selectedMenu
 		If ($menu=Null)
@@ -21,8 +22,13 @@ Case of
 		Else
 			Form.menuNameBackup:=$result.menuName
 			// keep the list sorted by name; re-select the renamed row
-			// (re-assigning the dataSource resets the highlight)
+			// (re-assigning the dataSource resets the highlight, and the
+			// currentItemSource sync does not bring it back on its own)
 			Form.menus:=ds.Menus.all().orderBy("menuName")
 			Form.selectedMenu:=$menu
+			$row:=$menu.indexOf(Form.menus)
+			If ($row>=0)
+				LISTBOX SELECT ROW(*; "lbMenus"; $row+1)
+			End if
 		End if
 End case

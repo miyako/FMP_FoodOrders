@@ -279,3 +279,17 @@ On Startup → Start が `CALL WORKER(1; Current method name; {})` で worker 1
 - フォームメソッドでない場所での `Form.xxx:=` は実行時エラー
   （「未定義のオブジェクトです」）。capture_and_accept は
   `--user-param` からのフォールバックを持つので、それに委ねる。
+
+## リストボックスの選択表示と dataSource 再代入
+
+- `Form.menus:=…orderBy(...)` のように dataSource を再代入すると選択表示が
+  変わり、その後に `Form.selectedMenu:=$entity` で current item source を
+  結び直しても**可視のハイライトは必ずしも戻らない**。
+  明示的に `LISTBOX SELECT ROW(*; "lbMenus"; $row+1)` を呼ぶ
+  （row は 1 基準。`$entity.indexOf(Form.menus)` は 0 基準）。
+  新規行の作成（CreateMenuRow）と、セル編集の確定で並べ替える
+  lbMenus On Data Change の両方に適用。
+- セル編集の確定後の選択は `LISTBOX GET CELL POSITION(*; obj; $col; $row)`
+  で検証できる（最後のクリック/キーボード選択のセルを返す）。
+  新規メニューのキャプチャでは Return 確定後も row=8 が保持される
+  （期待値と一致）を確認済み。

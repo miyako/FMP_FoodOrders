@@ -26,6 +26,20 @@ If (Form.__hop=1)
 	return
 End if
 
+If (Form.__hop=3)
+	// dismiss the cell editor with Return: On Data Change re-sorts and
+	// re-selects — the hop boundary lets the refreshed list render
+	Form.__hop:=4
+	POST KEY(13; 0; 1)
+	CALL FORM(Current form window; Formula(capture_newmenu); $path)
+	return
+End if
+
+LOG EVENT(Into system standard outputs; "fmpo newmenu selected="+Choose(Form.selectedMenu=Null; "Null"; Form.selectedMenu.menuName))
+var $col; $row : Integer
+LISTBOX GET CELL POSITION(*; "lbMenus"; $col; $row)
+LOG EVENT(Into system standard outputs; "fmpo newmenu cell row="+String($row)+" expected=" + String(Choose(Form.selectedMenu=Null; "0"; String(Form.selectedMenu.indexOf(Form.menus)+1))))
+
 var $screenshot : Picture
 FORM SCREENSHOT($screenshot)
 var $file : 4D.File

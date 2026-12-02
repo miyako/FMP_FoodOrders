@@ -34,9 +34,11 @@ Form.menuNameBackup:=$menu.menuName
 OBJECT SET ENABLED(*; "stepperStock"; True)
 OBJECT SET ENABLED(*; "stepperPrice"; True)
 
-// focus the new row's first enterable cell (メニュー名)
+// highlight the new row (the dataSource sync alone can leave the list
+// without a visible selection) and focus its first enterable cell
 $row:=$menu.indexOf(Form.menus)
 If ($row>=0)
+	LISTBOX SELECT ROW(*; "lbMenus"; $row+1)
 	EDIT ITEM(*; "lbMenus"; $row+1)
 End if
 
