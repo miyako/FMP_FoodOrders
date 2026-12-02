@@ -70,12 +70,6 @@ Quantities are entered per row and capped at the stock count:
 
 ![New order form](docs/captures/ui2-NewOrder-qty.png)
 
-### The original FileMaker app
-
-For comparison, the original sample app (`docs/ref/ss-0137-1.png`):
-
-![Original FileMaker screen 1](docs/ref/ss-0137-1.png)
-
 ## How it works
 
 | FileMaker | 4D |
